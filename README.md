@@ -1,11 +1,8 @@
-# plan-and-act-agent
+# Planning and acting in a simulated browser
 
-A small, fully offline benchmark that demonstrates *why* the Plan-and-Act
-agent architecture ([arXiv:2503.09572](https://arxiv.org/pdf/2503.09572))
-beats a classic ReAct loop on long-horizon web tasks, using a deterministic
-synthetic website and seeded mock policies. No API keys, no network, no
-third-party dependencies: `python benchmark.py` reproduces every number below
-bit for bit.
+Compare planning and replanning strategies on a deterministic synthetic website. The benchmark uses seeded mock policies to explore [Plan-and-Act](https://arxiv.org/pdf/2503.09572) and ReAct. Run `python benchmark.py` offline with the Python standard library.
+
+[Run the project](#run-it) · [Code map](#code-map)
 
 ## The problem: one loop, one ever-growing context
 
@@ -120,12 +117,12 @@ point, not the magnitudes.
 
 | File | Responsibility |
 |---|---|
-| `miniweb.py` | The environment. Seeded synthetic product-catalog site: pages rendered as pseudo-HTML text, token-based search, category/item/related links, a gated verify field, distractor pages, and four parameterized task kinds (lookup, paraphrase, multihop, gated). Also defines `Action`, `Task`, and the episode step/budget logic. |
-| `agent_core.py` | The contracts everything shares: `parse_observation` (read a page like an LLM would), `PlanStep`, the pruned `ExecContext`, step-completion checks, and the three abstract backends (`ReactBackend`, `PlannerBackend`, `ExecutorBackend`) that a real LLM implementation would subclass. |
-| `policies.py` | The seeded mock brains: `ReactPolicy` (slips grow with trace length), `NaivePlanner` (vague steps), `GoodPlanner` (concrete, valued steps), `Replanner` (rewrites remaining steps after surprises), `GroundedExecutor` (grounds one step at a time, bounded context). All tuning constants live at the top. |
-| `react_agent.py` | ReAct harness: one loop, appends every thought/action/observation to a single trace that is never pruned, and feeds the whole trace back to the policy each turn. |
-| `plan_and_act.py` | Plan-and-Act harness: planner writes the plan, executor grounds one step per turn from a fresh pruned context, harness tracks step completion; with `replan=True` the planner may rewrite the remaining steps after every action. |
-| `benchmark.py` | CLI runner: N seeded episodes for all four configurations on identical environments, success/steps table, ordering check, `results/results.json`. |
+| [`miniweb.py`](miniweb.py) | The environment. Seeded synthetic product-catalog site: pages rendered as pseudo-HTML text, token-based search, category/item/related links, a gated verify field, distractor pages, and four parameterized task kinds (lookup, paraphrase, multihop, gated). Also defines `Action`, `Task`, and the episode step/budget logic. |
+| [`agent_core.py`](agent_core.py) | The contracts everything shares: `parse_observation` (read a page like an LLM would), `PlanStep`, the pruned `ExecContext`, step-completion checks, and the three abstract backends (`ReactBackend`, `PlannerBackend`, `ExecutorBackend`) that a real LLM implementation would subclass. |
+| [`policies.py`](policies.py) | The seeded mock brains: `ReactPolicy` (slips grow with trace length), `NaivePlanner` (vague steps), `GoodPlanner` (concrete, valued steps), `Replanner` (rewrites remaining steps after surprises), `GroundedExecutor` (grounds one step at a time, bounded context). All tuning constants live at the top. |
+| [`react_agent.py`](react_agent.py) | ReAct harness: one loop, appends every thought/action/observation to a single trace that is never pruned, and feeds the whole trace back to the policy each turn. |
+| [`plan_and_act.py`](plan_and_act.py) | Plan-and-Act harness: planner writes the plan, executor grounds one step per turn from a fresh pruned context, harness tracks step completion; with `replan=True` the planner may rewrite the remaining steps after every action. |
+| [`benchmark.py`](benchmark.py) | CLI runner: N seeded episodes for all four configurations on identical environments, success/steps table, ordering check, `results/results.json`. |
 
 How the pieces fit: `benchmark.py` builds one `MiniWebEnv` per episode and
 hands it to either harness; harnesses talk to policies only through the
@@ -134,22 +131,7 @@ abstract backends in `agent_core.py`; policies read pages through
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph R["ReAct baseline: one growing loop"]
-        RA["Agent (thought + action)"] -->|action| RE[MiniWeb]
-        RE -->|observation| RT[("Trace: every thought, action, and observation ever seen")]
-        RT -->|full history every turn| RA
-    end
-    subgraph P["Plan-and-Act"]
-        Q["User query + initial page"] --> PL[Planner]
-        PL -->|"high-level steps with concrete values"| EX[Executor]
-        EX -->|one grounded action| EN[MiniWeb]
-        EN -->|"current page only (old observations dropped)"| EX
-        EN -->|"newest observation, after every action"| RP[Replanner]
-        RP -->|"rewritten remaining steps"| EX
-    end
-```
+![Planning and acting in a simulated browser · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 

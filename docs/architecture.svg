@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="985" height="988" viewBox="0 0 985 988" role="img" aria-labelledby="title description">
+  <title id="title">Planning and acting in a simulated browser · Architecture and data flow</title>
+  <desc id="description">Agent (thought + action) → MiniWeb (action). MiniWeb → Trace: every thought, action, and observation ever seen (observation). Trace: every thought, action, and observation ever seen → Agent (thought + action) (full history every turn). User query + initial page → Planner. Planner → Executor (high-level steps with concrete values). Executor → MiniWeb (one grounded action). MiniWeb → Executor (current page only (old observations dropped)). MiniWeb → Replanner (newest observation, after every action). Replanner → Executor (rewritten remaining steps).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-list" class="glyph"><path d="m4 10 4 4 7-8m5 4h24M4 24l4 4 7-8m5 4h24M4 38l4 4 7-8m5 4h24"/></g>
+    <g id="i-play" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M19 14v20l15-10z"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-target" class="glyph"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" fill="currentColor"/></g>
+  </defs>
+  <rect x="1" y="1" width="983" height="986" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="425" y="8" width="434" height="919.99" rx="17"/>
+    <rect class="panel" x="8" y="8" width="409" height="527" rx="17"/>
+    <g class="gray"><path d="M171.83,138.2 C165.15,145.38 158.54,153.17 153,161 142.55,175.78 133.14,193.22 125.53,209.05" class="edge-bg"/><path d="M171.83,138.2 C165.15,145.38 158.54,153.17 153,161 142.55,175.78 133.14,193.22 125.53,209.05" class="edge"/><polygon class="arrow" points="128.85,210.47 121.24,218.29 122.31,207.43"/></g>
+    <g class="gray"><path d="M99.01,290.26 C94.7,319.06 92.7,361.01 109,393 111.09,397.11 113.55,401.05 116.28,404.82" class="edge-bg"/><path d="M99.01,290.26 C94.7,319.06 92.7,361.01 109,393 111.09,397.11 113.55,401.05 116.28,404.82" class="edge"/><polygon class="arrow" points="118.91,402.35 122.72,412.57 113.37,406.95"/></g>
+    <g class="gray"><path d="M226.46,415.69 C229.16,408.24 231.49,400.52 233,393 253.35,291.91 255.23,261.68 233,161 232.29,157.78 231.37,154.52 230.31,151.28" class="edge-bg"/><path d="M226.46,415.69 C229.16,408.24 231.49,400.52 233,393 253.35,291.91 255.23,261.68 233,161 232.29,157.78 231.37,154.52 230.31,151.28" class="edge"/><polygon class="arrow" points="227.03,152.8 226.69,141.89 233.76,150.21"/></g>
+    <g class="gray"><path d="M644,138.29 C644,158.61 644,184.92 644,207.41" class="edge-bg"/><path d="M644,138.29 C644,158.61 644,184.92 644,207.41" class="edge"/><polygon class="arrow" points="647.61,207.31 644,217.61 640.4,207.31"/></g>
+    <g class="gray"><path d="M644,290.34 C644,324.67 644,378.49 644,417.21" class="edge-bg"/><path d="M644,290.34 C644,324.67 644,378.49 644,417.21" class="edge"/><polygon class="arrow" points="647.61,417.01 644,427.31 640.4,417.01"/></g>
+    <g class="gray"><path d="M567.61,480.37 C531.86,491.1 492.51,509.97 471,543 451.6,572.79 458,589.9 471,623 472.55,626.94 474.52,630.78 476.79,634.47" class="edge-bg"/><path d="M567.61,480.37 C531.86,491.1 492.51,509.97 471,543 451.6,572.79 458,589.9 471,623 472.55,626.94 474.52,630.78 476.79,634.47" class="edge"/><polygon class="arrow" points="479.49,632.05 482.58,642.52 473.64,636.26"/></g>
+    <g class="gray"><path d="M590.79,645.73 C599.26,639.19 607.03,631.62 613,623 635.16,590.94 642.32,546.86 644.28,513.64" class="edge-bg"/><path d="M590.79,645.73 C599.26,639.19 607.03,631.62 613,623 635.16,590.94 642.32,546.86 644.28,513.64" class="edge"/><polygon class="arrow" points="640.67,513.77 644.69,503.62 647.88,514.06"/></g>
+    <g class="gray"><path d="M492.75,714.25 C487.93,721.3 483.65,729.04 481,736.99 469.76,770.72 462.42,786.68 481,816.99 485.38,824.13 490.98,830.4 497.33,835.89" class="edge-bg"/><path d="M492.75,714.25 C487.93,721.3 483.65,729.04 481,736.99 469.76,770.72 462.42,786.68 481,816.99 485.38,824.13 490.98,830.4 497.33,835.89" class="edge"/><polygon class="arrow" points="499.45,832.97 505.51,842.05 495.11,838.73"/></g>
+    <g class="gray"><path d="M629.48,839.55 C636.69,832.46 643.88,824.75 650,816.99 704.41,748.06 681.72,702.44 749,646 771.84,626.84 794.92,647.42 812,623 832.38,593.86 831.24,572.9 812,543 794.25,515.41 763.84,497.65 733.73,486.28" class="edge-bg"/><path d="M629.48,839.55 C636.69,832.46 643.88,824.75 650,816.99 704.41,748.06 681.72,702.44 749,646 771.84,626.84 794.92,647.42 812,623 832.38,593.86 831.24,572.9 812,543 794.25,515.41 763.84,497.65 733.73,486.28" class="edge"/><polygon class="arrow" points="732.67,489.73 724.14,482.93 735.05,482.92"/></g>
+    <rect fill="var(--cluster)" x="58.5" y="12" width="308" height="34" rx="8"/><text x="212.5" y="34.6" class="head">ReAct baseline: one growing loop</text>
+    <rect fill="var(--cluster)" x="572" y="12" width="140" height="34" rx="8"/><text x="642" y="34.6" class="head">Plan-and-Act</text>
+    <g class="violet"><rect class="node" x="60" y="70" width="294" height="68" rx="14"/><circle class="well" cx="91" cy="104" r="20"/><use xlink:href="#i-target" transform="translate(77.8,90.8) scale(.55)"/><text x="228" y="110" class="main">Agent (thought + action)</text></g>
+    <g class="blue"><rect class="node" x="28.5" y="222" width="155" height="68" rx="14"/><circle class="well" cx="59.5" cy="256" r="20"/><use xlink:href="#i-stack" transform="translate(46.3,242.8) scale(.55)"/><text x="127" y="262" class="main">MiniWeb</text></g>
+    <g class="green"><rect class="node" x="63" y="416" width="280" height="99" rx="14"/><circle class="well" cx="94" cy="465.5" r="20"/><use xlink:href="#i-db" transform="translate(80.8,452.3) scale(.55)"/><text x="224" y="448.5" class="main">Trace: every thought,</text><text x="224" y="471.5" class="main">action, and observation</text><text x="224" y="494.5" class="main">ever seen</text></g>
+    <g class="ink"><rect class="node" x="499" y="70" width="290" height="68" rx="14"/><circle class="well" cx="530" cy="104" r="20"/><use xlink:href="#i-search" transform="translate(516.8,90.8) scale(.55)"/><text x="665" y="110" class="main">User query + initial page</text></g>
+    <g class="blue"><rect class="node" x="571" y="222" width="146" height="68" rx="14"/><circle class="well" cx="602" cy="256" r="20"/><use xlink:href="#i-list" transform="translate(588.8,242.8) scale(.55)"/><text x="665" y="262" class="main">Planner</text></g>
+    <g class="blue"><rect class="node" x="568" y="431.5" width="152" height="68" rx="14"/><circle class="well" cx="599" cy="465.5" r="20"/><use xlink:href="#i-play" transform="translate(585.8,452.3) scale(.55)"/><text x="665" y="471.5" class="main">Executor</text></g>
+    <g class="blue"><rect class="node" x="445.5" y="645.99" width="155" height="68" rx="14"/><circle class="well" cx="476.5" cy="679.99" r="20"/><use xlink:href="#i-stack" transform="translate(463.3,666.79) scale(.55)"/><text x="544" y="685.99" class="main">MiniWeb</text></g>
+    <g class="blue"><rect class="node" x="509" y="839.99" width="164" height="68" rx="14"/><circle class="well" cx="540" cy="873.99" r="20"/><use xlink:href="#i-list" transform="translate(526.8,860.79) scale(.55)"/><text x="612" y="879.99" class="main">Replanner</text></g>
+    <g class="gray"><rect class="pill" x="157" y="165" width="70" height="30" rx="10"/><text x="192" y="185.6" class="badge">action</text></g>
+    <g class="gray"><rect class="pill" x="113" y="338" width="114" height="30" rx="10"/><text x="170" y="358.6" class="badge">observation</text></g>
+    <g class="gray"><rect class="pill" x="252.98" y="230.5" width="151" height="51" rx="10"/><text x="328.48" y="251.1" class="badge">full history every</text><text x="328.48" y="272.1" class="badge">turn</text></g>
+    <g class="gray"><rect class="pill" x="648" y="317" width="144" height="72" rx="10"/><text x="720" y="337.6" class="badge">high-level steps</text><text x="720" y="358.6" class="badge">with concrete</text><text x="720" y="379.6" class="badge">values</text></g>
+    <g class="gray"><rect class="pill" x="475" y="557.5" width="132" height="51" rx="10"/><text x="541" y="578.1" class="badge">one grounded</text><text x="541" y="599.1" class="badge">action</text></g>
+    <g class="gray"><rect class="pill" x="644.7" y="547" width="159" height="72" rx="10"/><text x="724.2" y="567.6" class="badge">current page only</text><text x="724.2" y="588.6" class="badge">(old observations</text><text x="724.2" y="609.6" class="badge">dropped)</text></g>
+    <g class="gray"><rect class="pill" x="485" y="740.99" width="159" height="72" rx="10"/><text x="564.5" y="761.59" class="badge">newest</text><text x="564.5" y="782.59" class="badge">observation, after</text><text x="564.5" y="803.59" class="badge">every action</text></g>
+    <g class="gray"><rect class="pill" x="753" y="654.49" width="176" height="51" rx="10"/><text x="841" y="675.09" class="badge">rewritten remaining</text><text x="841" y="696.09" class="badge">steps</text></g>
+  </g>
+</svg>
